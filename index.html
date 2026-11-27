@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DASH THALLES - PLANILHA 2</title>
+<title>DASH THALLES - PLANILHA 2 - TV LEVE</title>
 <style>
 :root{
   --bg:#05070c;
@@ -1617,6 +1617,72 @@ body.tv-view-active .topbar{gap:18px}
 .vp-card.falta .vp-card-ico{color:#FF6B78}
 .vp-card.zerado b{color:#fff;text-shadow:none}
 
+/* =====================================================================
+   VERSÃO LEVE PARA O NAVEGADOR DA TV
+   Mesmo visual, sem o que mais pesa: desfoques (blur/backdrop-filter),
+   sombras em filtro recalculadas a cada quadro e animações infinitas que
+   repintam áreas grandes da tela. Só ficam animações baratas (transform/
+   opacity) e as essenciais (foguete, brilho do anel, barra do tempo).
+   ===================================================================== */
+
+/* fundo: sem aurora animada com blur de 40px e sem máscara na grade */
+body.tv-view-active::after{display:none!important;animation:none!important}
+body.tv-view-active::before{-webkit-mask-image:none!important;mask-image:none!important;opacity:.45}
+.vx-watermark{display:none!important}
+
+/* barra de cima: sem desfoque por trás e sem a linha de luz correndo */
+body.tv-view-active .topbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(180deg,#030b24,#04102e)!important}
+body.tv-view-active .topbar::after{animation:none!important;display:none!important}
+.vx-live i,.vx-kpi-dot{animation:none!important}
+.vx-super-badge::after{display:none!important}
+.vx-brand img{filter:none!important}
+
+/* cards do topo: borda fixa (sem girar), sem reflexo/pulso, sem sombra em filtro no número */
+.vx-kpi::before{animation:none!important;background:none!important}
+.vx-kpi{box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 2px color-mix(in srgb,var(--c) 55%,transparent)!important}
+.vx-kpi-shine,.vx-kpi-glow{display:none!important}
+.vx-kpi-val{filter:none!important;text-shadow:none}
+
+/* ranking: barras sem listras animadas, linhas "bateu" sem reflexo passando */
+.vx-bar i::after{display:none!important;animation:none!important}
+.vx-row.good::after{display:none!important}
+.vx-bar i{box-shadow:none!important;transition:width 1s ease-out!important}
+
+/* tela da plataforma: tira filtros de sombra/blur (eram recalculados a cada quadro
+   porque ficam em cima de coisas animadas) e troca por sombras simples */
+.vp-v{filter:none!important}
+.vp-name .l2{filter:none!important}
+.vp-ring::before{filter:none!important}
+.vp-ring .aro,.vp-ring .arc,.vp-ring .sombra{filter:none!important}
+.vp-brilho-linha{filter:none!important}
+.vp-st-ico,.vp-st-badge.foguete .vp-st-ico{filter:none!important}
+.vp-st-chama{filter:none!important;box-shadow:0 0 14px rgba(255,140,40,.8)}
+.vp-st-treme{animation:none!important}           /* tremidinha de 0,14s: pesada e quase invisível na TV */
+.vp-st-risco{box-shadow:none!important}
+.vp-st-badge::before{filter:none!important}
+.vp-crown{filter:none!important}
+
+/* animações que continuam: só transform/opacity (baratas) e sem "will-change" sobrando */
+.vp-st-voo,.vp-st-fumacas i,.vx-timer-track i{will-change:auto}
+
+/* comemoração: raios parados (o giro de um degradê de 150vmax pesa muito) */
+.vx-rays{animation:none!important}
+.vx-cel-title.pulse{animation:none!important}
+.vx-cel-title span{filter:none!important}
+.vx-cel-photo,.vx-cel-logo,.vx-cel-title span,.vx-cel-name,.vx-cel-stats{will-change:auto!important}
+
+/* respeita "reduzir movimento" desligando tudo que sobrou */
+@media (prefers-reduced-motion:reduce){
+  .vp-st-voo,.vp-st-chama,.vp-st-fumacas i,.vp-brilho-linha circle{animation:none!important}
+}
+
+/* brilho branco do anel: em vez de animar cada traço (9 elementos por quadro),
+   os traços ficam parados com a "cabeça" no topo e o GRUPO inteiro gira — 1 elemento só */
+.vp-brilho-linha circle{animation:none!important}
+.vp-brilho-linha{transform-box:view-box;transform-origin:50% 50%;animation:vpBrilhoGiro 3.4s linear infinite}
+@keyframes vpBrilhoGiro{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .vp-brilho-linha{animation:none!important} }
+
 </style>
 </head>
 <body>
@@ -2195,7 +2261,6 @@ document.addEventListener('visibilitychange', () => {
 
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 /* =====================================================================
    Módulo isomórfico (roda no browser e no Node) de normalização e
@@ -3436,7 +3501,7 @@ function downloadUpdatedDashboard(){
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'DASH THALLES - PLANILHA 2 (atualizado).html';
+  link.download = 'DASH THALLES - PLANILHA 2 - TV LEVE (atualizado).html';
   document.body.appendChild(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -5401,8 +5466,6 @@ DATASETS = _initialBuild.DATASETS;
 applyMetaOverridesToDatasets(DATASETS);
 
 </script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
 <img class="vx-watermark" src="data:image/png;base64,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" alt="" aria-hidden="true">
 <div class="vx-flash" id="vxFlash"></div>
 <div class="vx-celebrate" id="vxCelebrate" aria-live="assertive"></div>
@@ -5929,7 +5992,7 @@ function updateSoundBtn(){
 const VXFX = (function(){
   const COLORS = ['#18C1E8','#6FDDF7','#FFFFFF','#FFC83D','#FFE59A','#2EF2A6','#0E8FB0','#FF8FB1'];
   let cv, cx, W = 0, H = 0, parts = [], raf = 0, last = 0;
-  const MAX = 900;
+  const MAX = 350; // versão leve
   const R = (a, b) => a + Math.random() * (b - a);
   const pick = a => a[(Math.random() * a.length) | 0];
   function init(){
@@ -6582,11 +6645,11 @@ function renderTVPlatformScene(row, position, total){
         <g class="vp-brilho-linha">${
           // cauda: 32 traços de ponta RETA, cada um bem transparente e um pouco mais curto
           // que o anterior → a soma vira um degradê contínuo (sem degraus/marcas)
-          Array.from({ length:32 }, (_, k) => 36 - k * (35 / 32)).map(L =>
-            `<circle cx="50" cy="50" r="${R}" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="butt" pathLength="100" stroke-dasharray="${L.toFixed(2)} ${(100 - L).toFixed(2)}" style="--o0:${L.toFixed(2)};--o1:${(L - 100).toFixed(2)};opacity:.034"/>`).join('')
+          Array.from({ length:8 }, (_, k) => 36 - k * (35 / 8)).map(L =>
+            `<circle cx="50" cy="50" r="${R}" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="butt" pathLength="100" stroke-dasharray="${L.toFixed(2)} ${(100 - L).toFixed(2)}" stroke-dashoffset="${L.toFixed(2)}" style="--o0:${L.toFixed(2)};--o1:${(L - 100).toFixed(2)};opacity:.12"/>`).join('')
         }${
           // frente: um ponto de traço quase zero com ponta REDONDA = cabeça arredondada
-          `<circle cx="50" cy="50" r="${R}" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round" pathLength="100" stroke-dasharray="0.01 99.99" style="--o0:0.01;--o1:-99.99;opacity:.75"/>`
+          `<circle cx="50" cy="50" r="${R}" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round" pathLength="100" stroke-dasharray="0.01 99.99" stroke-dashoffset="0.01" style="--o0:0.01;--o1:-99.99;opacity:.75"/>`
         }</g>
         <circle class="arc" cx="50" cy="50" r="${R}" fill="none" stroke="url(#${gid})" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${fresh ? C : off1}" data-off="${off1}"/>
         ${pct > 1 ? `<circle class="arc2" cx="50" cy="50" r="38.5" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${fresh ? C : off2}" data-off="${off2}"/>` : ''}
