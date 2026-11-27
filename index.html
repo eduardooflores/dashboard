@@ -1607,6 +1607,16 @@ body.tv-view-active .topbar{gap:18px}
 /* degradê do brilho mais macio (sem degraus visíveis) */
 .vp-brilho-linha{filter:blur(.8px) drop-shadow(0 0 2px rgba(255,255,255,.5))}
 
+/* =====================================================================
+   Cores fixas dos números dos cartões (não mudam com o status):
+   Total = azul claro · Meta = branco · Falta = vermelho até zerar, depois branco
+   ===================================================================== */
+.vp-card.destaque b{color:#38D9F5;text-shadow:0 0 18px rgba(56,217,245,.45)}
+.vp-card b{color:#fff}
+.vp-card.falta b{color:#FF4D5E;text-shadow:0 0 18px rgba(255,77,94,.45)}
+.vp-card.falta .vp-card-ico{color:#FF6B78}
+.vp-card.zerado b{color:#fff;text-shadow:none}
+
 </style>
 </head>
 <body>
@@ -6589,7 +6599,7 @@ function renderTVPlatformScene(row, position, total){
         <span class="vp-card-txt"><small>Total</small><b>${fmtMoney(row.total)}</b></span></div>
       <div class="vp-card"><span class="vp-card-ico">${VP_ICONES.grafico}</span><span class="vp-card-sep"></span>
         <span class="vp-card-txt"><small>${sm ? 'Meta ' + smT : 'Meta'}</small><b>${fmtMoney(row.meta)}</b></span></div>
-      <div class="vp-card"><span class="vp-card-ico">${hit ? VP_ICONES.acima : VP_ICONES.alerta}</span><span class="vp-card-sep"></span>
+      <div class="vp-card ${hit || falta <= 0 ? 'zerado' : 'falta'}"><span class="vp-card-ico">${hit ? VP_ICONES.acima : VP_ICONES.alerta}</span><span class="vp-card-sep"></span>
         <span class="vp-card-txt"><small>${hit ? 'Acima da meta' : 'Falta'}</small><b>${fmtMoney(hit ? acima : falta)}</b></span></div>
     </div>
   </div>${vxTimerHtml(`Plataforma ${position + 1} de ${total}`, TV_PLATFORM_DURATION)}`;
